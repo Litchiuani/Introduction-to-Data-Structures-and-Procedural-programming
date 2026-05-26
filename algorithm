@@ -1,0 +1,295 @@
+"""
+  CHECKPOINT – ALGORITHMES
+  Problème 1 : Somme des éléments distincts
+  Problème 2 : Produit scalaire & orthogonalité
+"""
+
+# PROBLÈME 1 – SOMME DES ÉLÉMENTS DISTINCTS
+"""
+PSEUDOCODE :
+
+ALGORITHME SommeElementsDistincts
+
+VARIABLES
+    ensemble1[N1]  : tableau d'entiers
+    ensemble2[N2]  : tableau d'entiers
+    somme          : entier
+    i, j           : entiers (indices)
+    trouve         : booléen
+
+DEBUT
+    somme ← 0
+
+    // Étape 1 : parcourir ensemble1
+    // Si un élément de ensemble1 n'est PAS dans ensemble2 → l'ajouter à somme
+    POUR i DE 0 À N1 - 1 FAIRE
+        trouve ← FAUX
+        POUR j DE 0 À N2 - 1 FAIRE
+            SI ensemble1[i] = ensemble2[j] ALORS
+                trouve ← VRAI
+            FIN SI
+        FIN POUR
+        SI NON trouve ALORS
+            somme ← somme + ensemble1[i]
+        FIN SI
+    FIN POUR
+
+    // Étape 2 : parcourir ensemble2
+    // Si un élément de ensemble2 n'est PAS dans ensemble1 → l'ajouter à somme
+    POUR i DE 0 À N2 - 1 FAIRE
+        trouve ← FAUX
+        POUR j DE 0 À N1 - 1 FAIRE
+            SI ensemble2[i] = ensemble1[j] ALORS
+                trouve ← VRAI
+            FIN SI
+        FIN POUR
+        SI NON trouve ALORS
+            somme ← somme + ensemble2[i]
+        FIN SI
+    FIN POUR
+
+    AFFICHER "Somme des éléments distincts :", somme
+FIN
+─────────────────────────────────────────────────────────────
+"""
+
+def somme_elements_distincts(ensemble1, ensemble2):
+    """
+    Calcule la somme des éléments présents dans un seul
+    des deux ensembles.
+    Utilise uniquement des tableaux et des boucles.
+    """
+    somme = 0
+
+    # Étape 1 : éléments de ensemble1 absents de ensemble2
+    for i in range(len(ensemble1)):
+        trouve = False
+        for j in range(len(ensemble2)):
+            if ensemble1[i] == ensemble2[j]:
+                trouve = True
+        if not trouve:
+            somme += ensemble1[i]
+
+    # Étape 2 : éléments de ensemble2 absents de ensemble1
+    for i in range(len(ensemble2)):
+        trouve = False
+        for j in range(len(ensemble1)):
+            if ensemble2[i] == ensemble1[j]:
+                trouve = True
+        if not trouve:
+            somme += ensemble2[i]
+
+    return somme
+
+
+# Test Problème 1
+print("=" * 55)
+print("PROBLÈME 1 – Somme des éléments distincts")
+print("=" * 55)
+
+ensemble1 = [3, 1, 7, 9]
+ensemble2 = [2, 4, 1, 9, 3]
+
+resultat = somme_elements_distincts(ensemble1, ensemble2)
+
+print(f"Ensemble 1       : {ensemble1}")
+print(f"Ensemble 2       : {ensemble2}")
+print(f"Éléments communs : {[x for x in ensemble1 if x in ensemble2]}")
+print(f"Distincts E1     : {[x for x in ensemble1 if x not in ensemble2]}")
+print(f"Distincts E2     : {[x for x in ensemble2 if x not in ensemble1]}")
+print(f"Somme distincte  : {resultat}")   # Attendu : 13 (4 + 7 + 2)
+print()
+
+
+# PROBLÈME 2 – PRODUIT SCALAIRE & ORTHOGONALITÉ
+"""
+PSEUDOCODE :
+*********************************
+// Question 1 – PROCÉDURE dot_product (passage par référence)
+
+PROCÉDURE dot_product(v1[], v2[], n : entier, VAR ps : réel)
+VARIABLES
+    i : entier
+DEBUT
+    ps ← 0
+    POUR i DE 0 À n - 1 FAIRE
+        ps ← ps + v1[i] * v2[i]
+    FIN POUR
+FIN PROCÉDURE
+
+**********************************
+// Question 2 – ALGORITHME principal avec PROCÉDURE
+
+ALGORITHME OrthogonaliteVecteurs
+
+VARIABLES
+    n          : entier            // dimension des vecteurs
+    nb_couples : entier            // nombre de couples à tester
+    v1[n], v2[n] : tableaux réels
+    ps         : réel              // produit scalaire (par référence)
+    i, k       : entiers
+
+DEBUT
+    LIRE nb_couples
+
+    POUR k DE 1 À nb_couples FAIRE
+        AFFICHER "Entrez les composantes du vecteur v1 :"
+        POUR i DE 0 À n - 1 FAIRE
+            LIRE v1[i]
+        FIN POUR
+
+        AFFICHER "Entrez les composantes du vecteur v2 :"
+        POUR i DE 0 À n - 1 FAIRE
+            LIRE v2[i]
+        FIN POUR
+
+        APPELER dot_product(v1, v2, n, ps)   // ps modifié par référence
+
+        SI ps = 0 ALORS
+            AFFICHER "Couple", k, ": vecteurs ORTHOGONAUX"
+        SINON
+            AFFICHER "Couple", k, ": vecteurs NON orthogonaux, ps =", ps
+        FIN SI
+    FIN POUR
+FIN
+
+**********************************************************************
+// Question 3 – Modification avec une FONCTION (valeur de retour)
+
+FONCTION dot_product(v1[], v2[], n : entier) : réel
+VARIABLES
+    i  : entier
+    ps : réel
+DEBUT
+    ps ← 0
+    POUR i DE 0 À n - 1 FAIRE
+        ps ← ps + v1[i] * v2[i]
+    FIN POUR
+    RETOURNER ps
+FIN FONCTION
+
+// Dans l'algorithme principal, on remplace :
+//   APPELER dot_product(v1, v2, n, ps)
+// par :
+//   ps ← dot_product(v1, v2, n)
+// La variable ps n'est plus passée par référence, elle reçoit
+// directement la valeur retournée par la fonction.
+*************************************************************
+"""
+
+# ── Question 1 : PROCÉDURE dot_product
+# En Python, on simule le passage par référence via un tableau conteneur [ps]
+
+def dot_product_procedure(v1, v2, n, ps_ref):
+    """
+    PROCÉDURE : calcule le produit scalaire dans ps_ref[0]
+    Simule le passage par référence (paramètre VAR en Pascal/Algo).
+    v1, v2  : vecteurs (tableaux)
+    n       : dimension
+    ps_ref  : liste à 1 élément servant de variable par référence
+    """
+    ps_ref[0] = 0
+    for i in range(n):
+        ps_ref[0] += v1[i] * v2[i]
+
+
+#  Question 2 : Algorithme principal avec PROCÉDURE
+
+def verifier_orthogonalite_procedure(couples):
+    """
+    Pour chaque couple (v1, v2), appelle la procédure dot_product
+    et affiche si les vecteurs sont orthogonaux.
+    couples : liste de tuples (v1, v2)
+    """
+    print("-" * 55)
+    print("VERSION PROCÉDURE (passage par référence)")
+    print("-" * 55)
+
+    for k, (v1, v2) in enumerate(couples, start=1):
+        n = len(v1)
+        ps_ref = [0]                          # conteneur simulant la référence
+
+        dot_product_procedure(v1, v2, n, ps_ref)   # appel procédure
+        ps = ps_ref[0]
+
+        statut = "ORTHOGONAUX" if ps == 0 else f"NON orthogonaux  (ps = {ps})"
+        print(f"  Couple {k} : v1={v1}  v2={v2}")
+        print(f"           → Produit scalaire = {ps}  |  {statut}")
+    print()
+
+
+#  Question 3 : Modification avec une FONCTION 
+
+def dot_product_fonction(v1, v2, n):
+    """
+    FONCTION : retourne directement la valeur du produit scalaire.
+    Passage par valeur – aucune variable de sortie en paramètre.
+    """
+    ps = 0
+    for i in range(n):
+        ps += v1[i] * v2[i]
+    return ps                                 # ← valeur retournée
+
+
+def verifier_orthogonalite_fonction(couples):
+    """
+    Même logique mais utilise la FONCTION dot_product.
+    ps est obtenu par valeur de retour, pas par référence.
+    """
+    print("-" * 55)
+    print("VERSION FONCTION  (valeur de retour)")
+    print("-" * 55)
+
+    for k, (v1, v2) in enumerate(couples, start=1):
+        n = len(v1)
+
+        ps = dot_product_fonction(v1, v2, n)  # appel fonction → valeur directe
+
+        statut = "ORTHOGONAUX" if ps == 0 else f"NON orthogonaux   (ps = {ps})"
+        print(f"  Couple {k} : v1={v1}  v2={v2}")
+        print(f"           → Produit scalaire = {ps}  |  {statut}")
+    print()
+
+
+#  Tests Problème 2 
+print("=" * 55)
+print("PROBLÈME 2 – Produit scalaire & Orthogonalité")
+print("=" * 55)
+
+# Couples de vecteurs de test
+# (1,0) et (0,1) : orthogonaux      → ps = 0
+# (1,2) et (3,4) : non orthogonaux  → ps = 11
+# (2,-1) et (1,2) : orthogonaux     → ps = 0
+# (3,5) et (2,7) : non orthogonaux  → ps = 41
+
+couples_test = [
+    ([1, 0], [0, 1]),
+    ([1, 2], [3, 4]),
+    ([2, -1], [1, 2]),
+    ([3, 5], [2, 7]),
+]
+
+verifier_orthogonalite_procedure(couples_test)
+verifier_orthogonalite_fonction(couples_test)
+
+#  Comparaison des deux approches
+print("=" * 55)
+print("DIFFÉRENCE CLÉ : PROCÉDURE vs FONCTION")
+print("=" * 55)
+print("""
+  PROCÉDURE dot_product(v1, v2, n, VAR ps)
+  ┌────────────────────────────────────────────┐
+  │ • ps est passé PAR RÉFÉRENCE               │
+  │ • La procédure MODIFIE ps directement      │
+  │ • Pas de valeur de retour (RETURN)         │
+  │ • Appel : dot_product(v1, v2, n, ps_ref)   │
+  └────────────────────────────────────────────┘
+
+  FONCTION dot_product(v1, v2, n) : réel
+  ┌────────────────────────────────────────────┐
+  │ • Aucun paramètre de sortie                │
+  │ • Retourne la valeur via RETURN ps         │
+  │ • Plus lisible et réutilisable             │
+  │ • Appel : ps ← dot_product(v1, v2, n)      │
+  └────────────────────────────────────────────┘
+""")
